@@ -74,6 +74,7 @@ with schemdraw.Drawing(show=False) as d:
     ]).at((14.0, 3.9)).anchor("center").right().color(TODO))
     text(led.center, "D1-D3, Q1\nR1, R2\n(not traced yet)", TODO, 9)
     wire(chg.chrg, (11.6, chg.chrg[1]), (11.6, led.chrg[1]), led.chrg, color=TODO, ls="--")
+    text((12.0, chg.chrg[1] + 0.25), "?", TODO, 11)
 
     # B+ rail, pads 1 and 2
     wire(chg.bat, (11.6, chg.bat[1]), (11.6, YP), (20.2, YP), color=RED)
@@ -125,7 +126,7 @@ with schemdraw.Drawing(show=False) as d:
     text((30.7, 2.0), "black\n(pad 5)", OK, 9, "right")
 
     # Legend
-    text((0, -2.0), "Elfa charger board TY6000-RD23152 V1.1, draft 2. All ground symbols = P-", OK, 11, "left")
+    text((0, -2.0), "Elfa charger board TY6000-RD23152 V1.1, draft 3. All ground symbols = P-", OK, 11, "left")
     text((0, -2.7), "Orange = assumed, still to be measured", TODO, 11, "left")
 
     d.save(str(OUT / "schematic.svg"), transparent=False)

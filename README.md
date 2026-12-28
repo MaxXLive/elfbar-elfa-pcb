@@ -15,7 +15,7 @@ So I took one apart to find out what is really inside and which parts are worth 
 If you want to buy parts for a project, a TP4056 module with protection is cheaper and documented. But if you have a used Elfa lying around, don't throw it away.
 
 > [!NOTE]
-> **Work in progress.** The power path and the battery protection have been measured. Charging, the LEDs and the airflow sensor have not been tested yet. See [Confidence](#confidence) and [Open questions](#open-questions).
+> **Work in progress.** The power path, under-voltage protection and charging have been tested. The LED circuit and the airflow sensor are not understood yet. See [Confidence](#confidence) and [Open questions](#open-questions).
 
 ## What's inside
 
@@ -73,8 +73,19 @@ The blue wire does not touch the board. It runs from the sensor to the other pog
 | Output (pads 2 and 4) with 3.70 V at pads 1 and 6 | 3.696 V |
 | Output switches off | At 2.40 V |
 | Output switches back on | Between 3.0 and 3.1 V |
+| Charging from a USB-C to USB-C cable (5 V) | Works, also without the airflow sensor |
+| Input power while charging at about 4 V | 2.6 W at the supply feeding a USB-C PD module, roughly 0.42 to 0.47 A |
 
-The protection test was done with a bench supply instead of the cell, without a load.
+The protection test was done with a bench supply instead of the cell, without a load. The charge current is estimated from the input power, including assumed converter losses.
+
+### LEDs
+
+The LEDs of this unit were already damaged, so these results may not apply to a healthy board:
+
+- D3 lights up when driven directly through 1 kΩ. D1 stays dark and has a burn mark, D2 is unclear.
+- D3 also lit up while probing D1, so the two seem to share a net.
+- No LED lights up while charging with the sensor removed.
+- Pulling pad 3 to P- or B+ through 1 kΩ does nothing without USB power.
 
 ## Chip data
 
@@ -100,7 +111,7 @@ The protection test was done with a bench supply instead of the cell, without a 
 | 6.8 kΩ | 250 mA |
 | 17 kΩ | 100 mA |
 
-This board has 3.6 kΩ, which gives about **470 mA**. That is roughly 1C for the 500 mAh cell. The value is calculated, the real charge current has not been measured yet.
+This board has 3.6 kΩ, which gives about **470 mA**. That is roughly 1C for the 500 mAh cell. The input power while charging fits this value.
 
 ### CM1128-AAS protection
 
@@ -141,16 +152,15 @@ Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote con
 | Protection IC is a CM1128-AAS | Marking, package and datasheet match, measured thresholds fit |
 | Pad order and nets | Measured, except pad 3 |
 | CM1128 pin functions | Assumed, based on the related CM1125 |
-| R3 and R4 are 5.1 kΩ USB-C CC resistors | Assumed from their position |
+| R3 and R4 are 5.1 kΩ USB-C CC resistors | Very likely, charging from a USB-C to USB-C cable works |
 | Sensor contains switch, timer and low-battery logic | Assumed, typical for this kind of sensor |
 | LED wiring | Not traced |
 
 ## Open questions
 
-- [ ] Real charge current
+- [ ] Direct measurement of the charge current, and the voltage at which charging stops
 - [ ] Overcurrent and short-circuit protection
-- [ ] Does it charge from a USB-C to USB-C cable (R3 and R4)?
-- [ ] LED circuit around D1 to D3, Q1, R1 and R2
+- [ ] LED circuit around D1 to D3, Q1, R1 and R2, best traced on a board with working LEDs
 - [ ] Airflow sensor pinout, timeout and cut-off voltage
 - [ ] Standby current
 
