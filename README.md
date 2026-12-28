@@ -10,12 +10,12 @@ When I first heard about these things, I thought: for about 10 €, you get a li
 
 So I took one apart to find out what is really inside and which parts are worth keeping.
 
-**Short answer:** the round red board is a USB-C charger *with* battery protection. Together with the cell, it should work as a small 3.7 V battery module. The vape-specific logic seems to sit in the airflow sensor, which can simply be removed.
+**Short answer:** the round red board is a USB-C charger *with* battery protection. Together with the cell, it works as a small 3.7 V battery module. The vape-specific logic seems to sit in the airflow sensor, which can simply be removed.
 
 If you want to buy parts for a project, a TP4056 module with protection is cheaper and documented. But if you have a used Elfa lying around, don't throw it away.
 
 > [!NOTE]
-> **Work in progress.** This is based on photos, chip markings and datasheets. Not everything has been measured yet. See [Confidence](#confidence) and [Open questions](#open-questions).
+> **Work in progress.** The power path and the battery protection have been measured. Charging, the LEDs and the airflow sensor have not been tested yet. See [Confidence](#confidence) and [Open questions](#open-questions).
 
 ## What's inside
 
@@ -37,7 +37,7 @@ If you want to buy parts for a project, a TP4056 module with protection is cheap
 
 ![Schematic](hardware/schematic.png)
 
-Black comes from datasheets or is visible on the board, **orange is assumed**. The schematic is generated from code:
+Black is measured, visible on the board or taken from a datasheet, **orange is assumed**. The schematic is generated from code:
 
 ```sh
 pip install schemdraw matplotlib
@@ -48,15 +48,33 @@ python hardware/schematic.py
 
 Component side, notch at the bottom, from left to right:
 
-| Pad | Wire | Function |
-|---|---|---|
-| 1 | red (2x) | B+, to the cell and to the airflow sensor |
-| 2 | yellow | To the airflow sensor, probably the LED signal |
-| 3 | black | P-, airflow sensor ground |
-| 4 | black | P-, coil return (pogo pin) |
-| 5 | black | B-, cell negative |
+![Pad numbering](images/pads.jpg)
+
+| Pad | Wire | Net | Goes to |
+|---|---|---|---|
+| 1 | red | B+ | Cell positive |
+| 2 | red | B+ | Airflow sensor supply |
+| 3 | yellow | ? | Airflow sensor, probably the LED signal |
+| 4 | black | P- | Airflow sensor ground |
+| 5 | black | P- | Coil return (pogo pin) |
+| 6 | black | B- | Cell negative |
 
 The blue wire does not touch the board. It runs from the sensor to the other pogo pin and is most likely the switched output.
+
+## Measurements
+
+| Test | Result |
+|---|---|
+| Pad 1 to pad 2 | Connected (B+) |
+| Pad 4 to pad 5 | Connected (P-) |
+| Pad 4 to USB-C shell | Connected, so USB ground is P- |
+| Pad 6 to pad 4 | Not connected with the cell removed, the protection sits in between |
+| LP4068 pin 5 to pad 4 (`R_ISET`) | 3.6 kΩ, measured in circuit |
+| Output (pads 2 and 4) with 3.70 V at pads 1 and 6 | 3.696 V |
+| Output switches off | At 2.40 V |
+| Output switches back on | Between 3.0 and 3.1 V |
+
+The protection test was done with a bench supply instead of the cell, without a load.
 
 ## Chip data
 
@@ -77,17 +95,18 @@ The blue wire does not touch the board. It runs from the sensor to the other pog
 | R_ISET | Charge current |
 |---|---|
 | 3.4 kΩ | 500 mA |
+| **3.6 kΩ (fitted)** | **470 mA** |
 | 4.7 kΩ | 360 mA |
 | 6.8 kΩ | 250 mA |
 | 17 kΩ | 100 mA |
 
-The value fitted on this board has not been measured yet.
+This board has 3.6 kΩ, which gives about **470 mA**. That is roughly 1C for the 500 mAh cell. The value is calculated, the real charge current has not been measured yet.
 
 ### CM1128-AAS protection
 
 | Protection | Typical value |
 |---|---|
-| Over-discharge cut-off / release | 2.4 V / 3.04 V |
+| Over-discharge cut-off / release | 2.4 V / 3.04 V (measured: 2.40 V / 3.0 to 3.1 V) |
 | Overcharge cut-off / release | 4.3 V / 4.075 V |
 | Discharge overcurrent | 9 A |
 | Short circuit | 27 A |
@@ -97,18 +116,20 @@ The value fitted on this board has not been measured yet.
 ## Reusing it as a battery module
 
 1. Disconnect the cell first, one wire at a time, and insulate each end right away.
-2. Check with a multimeter that pads 3 and 4 are connected and that pad 5 is not directly connected to them. This has not been verified yet.
-3. Remove the airflow sensor and the wires to the pogo pins. Insulate or remove the yellow wire.
-4. Connect your load to **pad 1 (+)** and **pad 3 or 4 (-)**.
-5. Reconnect the cell to pad 1 and pad 5.
+2. Remove the airflow sensor and the wires to the pogo pins. Leave pad 3 open.
+3. Connect your load to **pad 2 (+)** and **pad 4 or 5 (-)**.
+4. Reconnect the cell: positive to pad 1, negative to pad 6.
+
+If there is no output after connecting the cell, plug in USB once to wake up the protection IC.
 
 Things to know:
 
-- **Never connect the load to pad 5.** That bypasses the protection.
+- **Never connect the load to pad 6.** That bypasses the protection.
 - The output is the raw cell voltage, about 3.0 to 4.2 V. Use a low-dropout 3.3 V regulator for an ESP32.
 - The overcurrent limit is made for a heating coil. For small projects, add your own fuse, for example 1 A.
 - 2.4 V is a last-resort cut-off. Let your firmware stop earlier, at around 3.0 to 3.2 V.
-- Do not use a smaller cell before checking `R_ISET`. The charge current has to suit the cell.
+- After a cut-off, the output only comes back once the cell is above about 3.0 V, so charge it first.
+- 470 mA is too much for smaller cells. For a 360 mAh cell, replace `R_ISET` with 6.8 kΩ (250 mA) or 10 kΩ (170 mA).
 
 Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote control. The airflow sensor might make a fun puff-activated switch.
 
@@ -117,9 +138,8 @@ Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote con
 | Statement | Status |
 |---|---|
 | LP4068, pinout and formula | Marking and datasheet |
-| Protection IC is a CM1128-AAS | Marking, package and datasheet match, function not tested |
-| Pad order and wire colours | Read from photos |
-| Pads 3 and 4 are both P- | Assumed, not measured |
+| Protection IC is a CM1128-AAS | Marking, package and datasheet match, measured thresholds fit |
+| Pad order and nets | Measured, except pad 3 |
 | CM1128 pin functions | Assumed, based on the related CM1125 |
 | R3 and R4 are 5.1 kΩ USB-C CC resistors | Assumed from their position |
 | Sensor contains switch, timer and low-battery logic | Assumed, typical for this kind of sensor |
@@ -127,10 +147,8 @@ Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote con
 
 ## Open questions
 
-- [ ] Continuity: pad 3 to pad 4, and pad 3 to the USB-C shell (expected: connected)
-- [ ] Continuity: pad 5 to pad 3 (expected: not directly connected)
-- [ ] Value of `R_ISET` and the real charge current
-- [ ] Protection test with a bench supply: does the output switch off at about 2.4 V?
+- [ ] Real charge current
+- [ ] Overcurrent and short-circuit protection
 - [ ] Does it charge from a USB-C to USB-C cable (R3 and R4)?
 - [ ] LED circuit around D1 to D3, Q1, R1 and R2
 - [ ] Airflow sensor pinout, timeout and cut-off voltage

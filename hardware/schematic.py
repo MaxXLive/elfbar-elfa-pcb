@@ -1,6 +1,6 @@
 """Schematic of the Elfa charger board (TY6000-RD23152 V1.1), rendered to PNG and SVG.
 
-Colours: black = from datasheet or photo, orange = assumed, still to be measured.
+Colours: black = measured, or from datasheet or photo, orange = assumed, still to be measured.
 Usage: python schematic.py   (needs: pip install schemdraw matplotlib)
 """
 from pathlib import Path
@@ -63,7 +63,7 @@ with schemdraw.Drawing(show=False) as d:
     wire(chg.iset, (6.7, chg.iset[1]), color=OK)
     d.add(elm.Resistor().at((6.7, chg.iset[1])).to((6.7, chg.iset[1] - 1.9)))
     gnd((6.7, chg.iset[1] - 1.9))
-    text((6.3, chg.iset[1] - 1.25), "R_ISET = ?\nI = 1700/R", TODO, 9, "right")
+    text((6.3, chg.iset[1] - 1.25), "R_ISET = 3.6k\n0.47 A", OK, 9, "right")
     wire(chg.gnd, (chg.gnd[0], 1.7))
     gnd((chg.gnd[0], 1.7))
 
@@ -75,16 +75,16 @@ with schemdraw.Drawing(show=False) as d:
     text(led.center, "D1-D3, Q1\nR1, R2\n(not traced yet)", TODO, 9)
     wire(chg.chrg, (11.6, chg.chrg[1]), (11.6, led.chrg[1]), led.chrg, color=TODO, ls="--")
 
-    # B+ rail, pad 1
+    # B+ rail, pads 1 and 2
     wire(chg.bat, (11.6, chg.bat[1]), (11.6, YP), (20.2, YP), color=RED)
-    text((14.0, YP + 0.35), "B+  (pad 1, red)", RED)
+    text((14.0, YP + 0.35), "B+  (pads 1 and 2, red)", RED)
 
     # Protection IC in the negative line
     prot = d.add(elm.Ic(size=(3.4, 2.0), pins=[
         elm.IcPin("P-/VM", side="left", anchorname="vm"),
         elm.IcPin("B-/GND", side="right", anchorname="bm"),
         elm.IcPin("VDD", side="top", anchorname="vdd"),
-    ]).at((14.0, YG)).anchor("center").right().label("CM1128-AAS (marking 28AA): protection, cut-off at 2.4 V (pins assumed)", "bottom"))
+    ]).at((14.0, YG)).anchor("center").right().label("CM1128-AAS (marking 28AA): protection, off at 2.4 V, on at 3.0 V (pins assumed)", "bottom"))
     gnd((9.2, YG))
     wire((9.2, YG), prot.vm)
     text((10.3, YG + 0.35), "P-", OK, 11)
@@ -99,7 +99,7 @@ with schemdraw.Drawing(show=False) as d:
     d.add(elm.BatteryCell().at((20.2, 5.4)).to((20.2, 3.0)))
     wire((20.2, 3.0), (20.2, YG), prot.bm)
     text((20.9, 4.2), "13350\n3.7 V\n500 mAh", OK, 10, "left")
-    text((18.3, YG + 0.35), "B-  (pad 5, black)", OK, 9)
+    text((18.3, YG + 0.35), "B-  (pad 6, black)", OK, 9)
     dot((20.2, YP), RED)
 
     # Sensor and coil
@@ -110,22 +110,22 @@ with schemdraw.Drawing(show=False) as d:
         elm.IcPin("OUT", side="right", pos=0.85, anchorname="out"),
     ]).at((27.6, 4.4)).anchor("center").right().color(TODO).label("Airflow sensor\nwith switch, timer\n(pin functions assumed)", "top"))
     wire((20.2, YP), (24.4, YP), (24.4, sen.bat[1]), sen.bat, color=RED)
-    text((24.2, YP + 0.35), "red", RED, 9)
+    text((24.2, YP + 0.35), "red (pad 2)", RED, 9)
     wire(led.sig, (18.4, led.sig[1]), color=YEL, ls="--")
     wire((18.4, led.sig[1]), (18.4, 6.8), (23.6, 6.8), (23.6, sen.led[1]), sen.led, color=YEL, ls="--")
-    text((21.6, 7.1), "yellow (pad 2)", YEL, 9)
+    text((21.6, 7.1), "yellow (pad 3)", YEL, 9)
     wire(sen.gnd, (24.6, sen.gnd[1]), (24.6, 1.5))
     gnd((24.6, 1.5))
-    text((24.3, 2.0), "black\n(pad 3)", OK, 9, "right")
+    text((24.3, 2.0), "black\n(pad 4)", OK, 9, "right")
     wire(sen.out, (31.0, sen.out[1]), color=BLUE)
     text((30.2, sen.out[1] + 0.3), "blue", BLUE, 9)
     d.add(elm.Resistor().at((31.0, sen.out[1])).to((31.0, sen.out[1] - 2.6)).label("Coil\n(pogo pins)", "bottom", fontsize=10))
     wire((31.0, sen.out[1] - 2.6), (31.0, 1.5))
     gnd((31.0, 1.5))
-    text((30.7, 2.0), "black\n(pad 4)", OK, 9, "right")
+    text((30.7, 2.0), "black\n(pad 5)", OK, 9, "right")
 
     # Legend
-    text((0, -2.0), "Elfa charger board TY6000-RD23152 V1.1, draft 1. All ground symbols = P-", OK, 11, "left")
+    text((0, -2.0), "Elfa charger board TY6000-RD23152 V1.1, draft 2. All ground symbols = P-", OK, 11, "left")
     text((0, -2.7), "Orange = assumed, still to be measured", TODO, 11, "left")
 
     d.save(str(OUT / "schematic.svg"), transparent=False)
