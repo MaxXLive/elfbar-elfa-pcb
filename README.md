@@ -2,6 +2,11 @@
 
 Notes, photos and a schematic of the electronics inside a rechargeable **Elf Bar Elfa** pod device, and how to reuse them for other projects.
 
+> [!WARNING]
+> **Working on lithium batteries is dangerous.** A short circuit, wrong polarity, overcharging or mechanical damage can cause burns, fire or explosion. Only try this if you know how to handle lithium cells, and read the [Safety](#safety) section first. Everything here is provided without any warranty, you do it at your own risk.
+>
+> This is an independent hobby project. It is **not affiliated with, endorsed by or sponsored by Elf Bar**. All product names and trademarks belong to their respective owners and are only used for identification.
+
 ![All parts laid out](images/parts-overview.jpg)
 
 ## Why?
@@ -217,8 +222,6 @@ The airflow sensor might also make a fun puff-activated switch.
 - Never bypass the puff timer while a coil is connected.
 - Residue inside can contain nicotine. Wear gloves and clean the parts with isopropyl alcohol.
 - Other Elfa versions may contain different boards. Check the markings before relying on this.
-
-This is a hobby project, not affiliated with Elf Bar. Use it at your own risk.
 
 ## Credits
 
