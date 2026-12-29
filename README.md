@@ -224,6 +224,13 @@ This is a hobby project, not affiliated with Elf Bar. Use it at your own risk.
 
 Teardown, soldering and measurements by [MaxXLive](https://github.com/MaxXLive). Chip identification, schematic and documentation were done together with [Claude](https://claude.com/claude-code).
 
+## License
+
+- Code (`hardware/schematic.py`): [MIT](LICENSE)
+- Text, photos and schematic images: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Please credit MaxXLive and link to this repository.
+
+The linked datasheets belong to their respective owners.
+
 ## Sources
 
 - [LP4068 datasheet](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/lowpower/7F/3D/LP4068B5F.pdf)
