@@ -14,6 +14,31 @@ So I took one apart to find out what is really inside and which parts are worth 
 
 If you want to buy parts for a project, a TP4056 module with protection is cheaper and documented. But if you have a used Elfa lying around, don't throw it away.
 
+## What you could build with it
+
+Only the first one has been built so far, the rest are ideas.
+
+**Projects**
+
+- **Portable ESP32 logger (built):** ESP32-C3 and INA219, runs for hours on the original cell and measures its own battery.
+- **Battery sensor:** door, mailbox, temperature or water leak sensor. With deep sleep, it could last for months.
+- **Wireless remote:** a few buttons with Bluetooth LE or a 433 MHz transmitter.
+- **Small light:** LED with a switch, rechargeable over USB-C.
+- **5 V supply:** add a small boost converter to pads 2 and 4. Keep it to around 0.5 A with the original cell.
+
+**More capacity**
+
+- **Swap the cell for an 18650.** The board only sees a 4.2 V Li-ion cell, so the size does not matter. 2500 mAh gives about five times the runtime of a new original cell and takes about 6 hours to charge. Use a cell holder, check the polarity twice and put a fuse right at the cell.
+- **Cells in parallel.** Same type and age only, each with its own fuse. Charge them all to the same voltage before connecting them (within about 0.05 V), otherwise a high current flows between them. Charging takes longer accordingly.
+
+**What does not work**
+
+- **Cells in series.** Charger and protection are made for a single cell. Use a 2S or 3S charger and a matching protection board instead.
+- **Power bank through the USB-C port.** The port can only charge. An output needs a boost converter and a second connector.
+- **LiFePO4 cells.** 4.2 V is too much for them.
+
+See [Reusing it as a battery module](#reusing-it-as-a-battery-module) for the wiring.
+
 > [!NOTE]
 > **Work in progress.** The power path, under-voltage protection, charging and the capacity of the used cell have been tested. The LED circuit and the airflow sensor are not understood yet. See [Confidence](#confidence) and [Open questions](#open-questions).
 
@@ -164,7 +189,7 @@ Things to know:
 - After a cut-off, the output only comes back once the cell is above about 3.0 V, so charge it first.
 - 470 mA is too much for smaller cells. For a 360 mAh cell, replace `R_ISET` with 6.8 kΩ (250 mA) or 10 kΩ (170 mA).
 
-Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote control. The airflow sensor might make a fun puff-activated switch.
+The airflow sensor might also make a fun puff-activated switch.
 
 ## Confidence
 
