@@ -195,6 +195,10 @@ Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote con
 
 This is a hobby project, not affiliated with Elf Bar. Use it at your own risk.
 
+## Credits
+
+Teardown, soldering and measurements by [MaxXLive](https://github.com/MaxXLive). Chip identification, schematic and documentation were done together with [Claude](https://claude.com/claude-code).
+
 ## Sources
 
 - [LP4068 datasheet](https://uploadcdn.oneyac.com/attachments/files/brand_pdf/lowpower/7F/3D/LP4068B5F.pdf)
