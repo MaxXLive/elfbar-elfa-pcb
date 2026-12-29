@@ -126,7 +126,9 @@ Cell voltage during that run, corrected for the voltage drop under load:
 |---|---|---|---|---|---|---|---|---|
 | Voltage | 4.19 V | 4.09 V | 3.97 V | 3.81 V | 3.73 V | 3.65 V | 3.53 V | 3.31 V |
 
-This is a single used cell with an unknown history. Others will differ.
+The cell had been in regular use for about half a year before this test. The estimated number of charge cycles is somewhere between 200 and 500, it was not counted. Cells like this are often rated for around 300 cycles down to 80 %, so 76 % is a decent result.
+
+Keep in mind that this is a single cell and a gentle load. At the high current of a heating coil, the usable capacity is lower.
 
 ### LEDs
 
