@@ -10,12 +10,12 @@ When I first heard about these things, I thought: for about 10 €, you get a li
 
 So I took one apart to find out what is really inside and which parts are worth keeping.
 
-**Short answer:** the round red board is a USB-C charger *with* battery protection. Together with the cell, it works as a small 3.7 V battery module. The vape-specific logic seems to sit in the airflow sensor, which can simply be removed.
+**Short answer:** the round red board is a USB-C charger *with* battery protection. Together with the cell, it works as a small 3.7 V battery module. It has powered an ESP32-C3 with permanent Wi-Fi for more than 8 hours. The vape-specific logic seems to sit in the airflow sensor, which can simply be removed.
 
 If you want to buy parts for a project, a TP4056 module with protection is cheaper and documented. But if you have a used Elfa lying around, don't throw it away.
 
 > [!NOTE]
-> **Work in progress.** The power path, under-voltage protection and charging have been tested. The LED circuit and the airflow sensor are not understood yet. See [Confidence](#confidence) and [Open questions](#open-questions).
+> **Work in progress.** The power path, under-voltage protection, charging and the capacity of the used cell have been tested. The LED circuit and the airflow sensor are not understood yet. See [Confidence](#confidence) and [Open questions](#open-questions).
 
 ## What's inside
 
@@ -74,9 +74,29 @@ The blue wire does not touch the board. It runs from the sensor to the other pog
 | Output switches off | At 2.40 V |
 | Output switches back on | Between 3.0 and 3.1 V |
 | Charging from a USB-C to USB-C cable (5 V) | Works, also without the airflow sensor |
+| Voltage at the end of charging | Held at 4.20 V, measured at the output with an INA219 |
 | Input power while charging at about 4 V | 2.6 W at the supply feeding a USB-C PD module, roughly 0.42 to 0.47 A |
 
 The protection test was done with a bench supply instead of the cell, without a load. The charge current is estimated from the input power, including assumed converter losses.
+
+### Capacity of the used cell
+
+One full discharge, logged every second with an INA219. The load was the logger itself, an ESP32-C3 with permanent Wi-Fi.
+
+| | Result | Label |
+|---|---|---|
+| Capacity, 4.20 V to 3.3 V | **381 mAh** (76 %) | 500 mAh |
+| Energy | 1.43 Wh | 1.85 Wh |
+| Average current | 46 mA | |
+| Runtime | 8 h 15 min | |
+
+Cell voltage during that run, corrected for the voltage drop under load:
+
+| Charge left | 100 % | 90 % | 75 % | 50 % | 25 % | 10 % | 5 % | 0 % |
+|---|---|---|---|---|---|---|---|---|
+| Voltage | 4.19 V | 4.09 V | 3.97 V | 3.81 V | 3.73 V | 3.65 V | 3.53 V | 3.31 V |
+
+This is a single used cell with an unknown history. Others will differ.
 
 ### LEDs
 
@@ -139,6 +159,8 @@ Things to know:
 - The output is the raw cell voltage, about 3.0 to 4.2 V. Use a low-dropout 3.3 V regulator for an ESP32.
 - The overcurrent limit is made for a heating coil. For small projects, add your own fuse, for example 1 A.
 - 2.4 V is a last-resort cut-off. Let your firmware stop earlier, at around 3.0 to 3.2 V.
+- Many ESP32 boards accept the cell voltage directly at their 5 V pin. **Never connect the USB port of the ESP32 at the same time** unless a Schottky diode (for example 1N5819, cathode towards the ESP32) sits in the positive line. Otherwise 5 V from USB goes straight to the cell and bypasses the charger.
+- If the load draws more than about 47 mA while charging, the charger may never reach its cut-off current. Unplug it once the cell has been at 4.2 V for about 30 minutes.
 - After a cut-off, the output only comes back once the cell is above about 3.0 V, so charge it first.
 - 470 mA is too much for smaller cells. For a 360 mAh cell, replace `R_ISET` with 6.8 kΩ (250 mA) or 10 kΩ (170 mA).
 
@@ -158,7 +180,7 @@ Ideas: battery-powered ESP32 sensor with deep sleep, small LED light, remote con
 
 ## Open questions
 
-- [ ] Direct measurement of the charge current, and the voltage at which charging stops
+- [ ] Direct measurement of the charge current, and whether charging terminates properly without a load
 - [ ] Overcurrent and short-circuit protection
 - [ ] LED circuit around D1 to D3, Q1, R1 and R2, best traced on a board with working LEDs
 - [ ] Airflow sensor pinout, timeout and cut-off voltage
